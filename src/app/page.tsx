@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import LoginPage from "@/components/LoginPage";
 import { 
   Home, 
   Users, 
@@ -16,11 +18,30 @@ import {
   Target,
   Award,
   ChevronRight,
-  Activity
+  Activity,
+  LogOut,
+  Clock,
+  Zap
 } from "lucide-react";
 
 export default function MaisAltura() {
+  const { user, loading, signOut } = useAuth();
   const [activeTab, setActiveTab] = useState("dashboard");
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#0D0D0D] flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-[#00FF57] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-white/60">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginPage />;
+  }
 
   return (
     <div className="min-h-screen bg-[#0D0D0D] text-white">
@@ -37,8 +58,12 @@ export default function MaisAltura() {
                 <span className="text-[#00FF57]"> Altura</span>
               </h1>
             </div>
-            <button className="px-3 py-1.5 sm:px-4 sm:py-2 bg-[#00FF57] text-[#0D0D0D] rounded-lg font-semibold text-sm sm:text-base hover:bg-[#00CC45] transition-all duration-300 hover:scale-105 shadow-lg shadow-[#00FF57]/20">
-              Premium
+            <button 
+              onClick={signOut}
+              className="px-3 py-1.5 sm:px-4 sm:py-2 bg-white/5 hover:bg-white/10 text-white rounded-lg font-semibold text-sm sm:text-base transition-all duration-300 flex items-center gap-2"
+            >
+              <LogOut className="w-4 h-4" />
+              Sair
             </button>
           </div>
         </div>
@@ -47,7 +72,7 @@ export default function MaisAltura() {
       {/* Main Content */}
       <main className="pt-16 sm:pt-20 pb-20 sm:pb-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-          {activeTab === "dashboard" && <Dashboard />}
+          {activeTab === "dashboard" && <Dashboard user={user} />}
           {activeTab === "comunidade" && <Comunidade />}
           {activeTab === "evolucao" && <Evolucao />}
           {activeTab === "exercicios" && <Exercicios />}
@@ -105,12 +130,12 @@ function NavButton({ icon: Icon, label, active, onClick }: any) {
   );
 }
 
-function Dashboard() {
+function Dashboard({ user }: any) {
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Welcome Section */}
       <div className="bg-gradient-to-br from-[#00FF57]/10 to-transparent border border-[#00FF57]/20 rounded-2xl p-6 sm:p-8">
-        <h2 className="text-2xl sm:text-3xl font-bold mb-2">Olá, João! 👋</h2>
+        <h2 className="text-2xl sm:text-3xl font-bold mb-2">Olá, {user.email?.split('@')[0]}! 👋</h2>
         <p className="text-white/60 text-sm sm:text-base">Continue sua jornada de crescimento hoje</p>
       </div>
 
@@ -343,77 +368,113 @@ function Exercicios() {
   const exercises = [
     {
       id: 1,
-      title: "Alongamento Matinal",
+      title: "Alongamento de Coluna",
       duration: "10 min",
       difficulty: "Iniciante",
-      category: "Alongamento"
+      category: "Alongamento",
+      description: "Deite de costas, puxe os joelhos em direção ao peito e abrace-os por 30 segundos. Repita 3 vezes.",
+      benefits: "Descomprime a coluna vertebral e melhora a postura"
     },
     {
       id: 2,
-      title: "Barra Fixa",
-      duration: "15 min",
-      difficulty: "Intermediário",
-      category: "Força"
+      title: "Cobra (Yoga)",
+      duration: "8 min",
+      difficulty: "Iniciante",
+      category: "Alongamento",
+      description: "Deite de barriga para baixo, apoie as mãos no chão e levante o tronco mantendo o quadril no chão.",
+      benefits: "Alonga toda a coluna e fortalece as costas"
     },
     {
       id: 3,
-      title: "Yoga para Postura",
-      duration: "20 min",
-      difficulty: "Iniciante",
-      category: "Postura"
+      title: "Pendurar na Barra",
+      duration: "5 min",
+      difficulty: "Intermediário",
+      category: "Descompressão",
+      description: "Pendure-se em uma barra fixa por 20-30 segundos. Descanse 1 minuto e repita 5 vezes.",
+      benefits: "Descomprime a coluna pela gravidade e alonga todo o corpo"
     },
     {
       id: 4,
-      title: "Natação Completa",
-      duration: "30 min",
-      difficulty: "Avançado",
-      category: "Cardio"
+      title: "Ponte (Glúteos)",
+      duration: "10 min",
+      difficulty: "Iniciante",
+      category: "Fortalecimento",
+      description: "Deite de costas, dobre os joelhos e levante o quadril formando uma linha reta. Segure por 30s.",
+      benefits: "Fortalece core e melhora alinhamento postural"
+    },
+    {
+      id: 5,
+      title: "Gato-Vaca",
+      duration: "8 min",
+      difficulty: "Iniciante",
+      category: "Alongamento",
+      description: "De quatro, alterne entre arquear e arredondar as costas lentamente. 15 repetições.",
+      benefits: "Aumenta flexibilidade da coluna e melhora mobilidade"
+    },
+    {
+      id: 6,
+      title: "Alongamento de Pernas",
+      duration: "12 min",
+      difficulty: "Iniciante",
+      category: "Alongamento",
+      description: "Sentado, estenda as pernas e tente tocar os pés. Mantenha por 30 segundos cada perna.",
+      benefits: "Alonga posteriores das pernas e melhora flexibilidade geral"
     }
   ];
 
   const tips = [
-    "Durma pelo menos 8 horas por noite",
-    "Mantenha uma alimentação rica em proteínas",
-    "Pratique exercícios de alongamento diariamente",
-    "Evite má postura durante o dia"
+    "Durma pelo menos 8 horas por noite - hormônio do crescimento é liberado durante o sono",
+    "Mantenha uma alimentação rica em proteínas, cálcio e vitamina D",
+    "Pratique exercícios de alongamento diariamente pela manhã e à noite",
+    "Evite má postura durante o dia - mantenha coluna ereta ao sentar",
+    "Beba bastante água - hidratação é essencial para saúde dos discos vertebrais",
+    "Evite carregar peso excessivo nas costas - prejudica a coluna"
   ];
 
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Header */}
       <div>
-        <h2 className="text-2xl sm:text-3xl font-bold mb-2">Exercícios & Dicas</h2>
-        <p className="text-white/60">Maximize seu potencial de crescimento</p>
+        <h2 className="text-2xl sm:text-3xl font-bold mb-2">Exercícios para Casa</h2>
+        <p className="text-white/60">Alongamentos e exercícios para fazer em casa sem equipamentos</p>
       </div>
 
       {/* Exercises Grid */}
       <div>
-        <h3 className="text-lg sm:text-xl font-bold mb-4">Exercícios Recomendados</h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <h3 className="text-lg sm:text-xl font-bold mb-4">Rotina Diária Recomendada</h3>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {exercises.map((exercise) => (
             <div
               key={exercise.id}
-              className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:border-[#00FF57]/30 transition-all duration-300 group cursor-pointer"
+              className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl p-6 hover:border-[#00FF57]/30 transition-all duration-300 group"
             >
-              {/* Video Thumbnail */}
-              <div className="mb-4 h-40 bg-gradient-to-br from-[#00FF57]/20 to-[#00CC45]/10 rounded-xl border border-[#00FF57]/20 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
-                <Play className="w-12 h-12 text-[#00FF57]" />
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex-1">
+                  <h4 className="font-bold text-lg mb-2">{exercise.title}</h4>
+                  <div className="flex items-center gap-3 text-sm text-white/60 mb-3">
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-4 h-4" />
+                      {exercise.duration}
+                    </span>
+                    <span className="px-2 py-1 bg-[#00FF57]/10 text-[#00FF57] rounded-lg text-xs font-semibold">
+                      {exercise.difficulty}
+                    </span>
+                  </div>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-[#00FF57]/10 flex items-center justify-center flex-shrink-0">
+                  <Dumbbell className="w-6 h-6 text-[#00FF57]" />
+                </div>
               </div>
 
-              <h4 className="font-bold text-lg mb-2">{exercise.title}</h4>
+              <p className="text-white/70 text-sm mb-3">{exercise.description}</p>
               
-              <div className="flex items-center gap-3 text-sm text-white/60">
-                <span className="flex items-center gap-1">
-                  <Calendar className="w-4 h-4" />
-                  {exercise.duration}
-                </span>
-                <span className="px-2 py-1 bg-[#00FF57]/10 text-[#00FF57] rounded-lg text-xs font-semibold">
-                  {exercise.difficulty}
-                </span>
+              <div className="flex items-start gap-2 p-3 bg-[#00FF57]/5 rounded-lg border border-[#00FF57]/10">
+                <Zap className="w-4 h-4 text-[#00FF57] flex-shrink-0 mt-0.5" />
+                <p className="text-xs text-white/60">{exercise.benefits}</p>
               </div>
 
-              <button className="mt-4 w-full py-2 bg-white/5 hover:bg-[#00FF57] hover:text-[#0D0D0D] rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2">
-                Iniciar
+              <button className="mt-4 w-full py-2 bg-white/5 hover:bg-[#00FF57] hover:text-[#0D0D0D] rounded-lg font-semibold transition-all duration-300 flex items-center justify-center gap-2 text-sm">
+                Iniciar Exercício
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -423,17 +484,29 @@ function Exercicios() {
 
       {/* Tips Section */}
       <div className="bg-gradient-to-br from-[#00FF57]/10 to-transparent border border-[#00FF57]/20 rounded-2xl p-6 sm:p-8">
-        <h3 className="text-lg sm:text-xl font-bold mb-4">Dicas Essenciais</h3>
+        <h3 className="text-lg sm:text-xl font-bold mb-4">Dicas Essenciais para Crescimento</h3>
         <div className="space-y-3">
           {tips.map((tip, i) => (
-            <div key={i} className="flex items-start gap-3 p-4 bg-white/5 rounded-xl">
+            <div key={i} className="flex items-start gap-3 p-4 bg-white/5 rounded-xl hover:bg-white/10 transition-colors">
               <div className="w-6 h-6 rounded-full bg-[#00FF57] flex items-center justify-center flex-shrink-0 mt-0.5">
                 <span className="text-[#0D0D0D] text-xs font-bold">{i + 1}</span>
               </div>
-              <p className="text-white/80">{tip}</p>
+              <p className="text-white/80 text-sm">{tip}</p>
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Warning Card */}
+      <div className="bg-orange-500/10 border border-orange-500/20 rounded-2xl p-6">
+        <h4 className="font-bold text-orange-400 mb-2 flex items-center gap-2">
+          <Activity className="w-5 h-5" />
+          Importante
+        </h4>
+        <p className="text-white/70 text-sm">
+          Estes exercícios ajudam a melhorar postura e descomprimir a coluna, o que pode resultar em ganho de altura aparente. 
+          Consulte um profissional de saúde antes de iniciar qualquer rotina de exercícios. Resultados variam de pessoa para pessoa.
+        </p>
       </div>
     </div>
   );
